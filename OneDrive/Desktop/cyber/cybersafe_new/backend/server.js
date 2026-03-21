@@ -45,7 +45,7 @@ async function sendMail({ to, subject, html }) {
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
-app.use(cors({ origin: [CONFIG.FRONTEND_URL, 'http://localhost:3000', 'http://localhost:4000'], credentials: true }));
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
