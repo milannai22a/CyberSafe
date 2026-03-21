@@ -1,0 +1,32 @@
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+const protect = async (req, res, next) => {
+  try {
+    const token = req.headers.authorization?.startsWith('Bearer') 
+      ? req.headers.authorization.split(' ')[1] : null;
+    if (!token) return res.status(401).json({ message: 'Not authorized, no token' });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = await User.findById(decoded.id).select('-password -otp -loginOtp');
+    if (!req.user) return res.status(401).json({ message: 'User not found' });
+    next();
+  } catch (err) {
+    res.status(401).json({ message: 'Token invalid or expired' });
+  }
+};
+
+const adminProtect = (req, res, next) => {
+  try {
+    const token = req.headers.authorization?.startsWith('Bearer') 
+      ? req.headers.authorization.split(' ')[1] : null;
+    if (!token) return res.status(401).json({ message: 'Admin not authorized' });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (decoded.role !== 'admin') return res.status(403).json({ message: 'Admin access required' });
+    req.admin = decoded;
+    next();
+  } catch (err) {
+    res.status(401).json({ message: 'Admin token invalid' });
+  }
+};
+
+module.exports = { protect, adminProtect };
